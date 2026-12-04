@@ -107,8 +107,9 @@ internal suspend fun TestSession.awaitCore(start: (done: () -> Unit) -> Unit) {
 }
 
 /**
- * One URL or IP result; [measured] is false for what the core never measured (skip, stop, probe failure). A URL
- * failure is reported again with [connectOnly] once the core finds the profile's VPN tunnel up.
+ * One URL, IP or service result; [measured] is false for what the core never measured (skip, stop, probe failure). A
+ * URL failure is reported again with [connectOnly] once the core finds the profile's VPN tunnel up. [service] is the
+ * `profiles.service_checks` document of a service check, "" when there is nothing to store.
  */
 internal class ProbeResult(
     @JvmField val profileId: Long,
@@ -118,6 +119,7 @@ internal class ProbeResult(
     @JvmField val error: String = "",
     @JvmField val measured: Boolean = true,
     @JvmField val connectOnly: Boolean = false,
+    @JvmField val service: String = "",
 )
 
 /** A candidate kept out of a test build: [invalid] when its config fails the core check, else it cannot be measured. */
@@ -196,11 +198,14 @@ internal suspend fun TestSession.ensureSharedXrayAssets(xrayConfig: String?) {
 private const val CHECK_PARALLELISM = 4
 
 /**
- * runLatencyGroup (TestRunner.cpp:307-406) for URL and IP tests: batches of [TEST_BATCH_SIZE] profiles, one test build
- * each, its probes at most [MAX_PARALLEL_PROBES] at a time; results are reported in arrival order, a chunk per wake-up.
+ * runLatencyGroup (TestRunner.cpp:307-406) for URL, IP and service tests: batches of [batchSize] profiles, one test
+ * build each, its probes at most [MAX_PARALLEL_PROBES] at a time; results are reported in arrival order, a chunk per
+ * wake-up.
  */
 internal abstract class LatencySweep(protected val session: TestSession) {
     private val probeLanes = ProbeLanes(MAX_PARALLEL_PROBES)
+
+    protected open val batchSize: Int get() = TEST_BATCH_SIZE
 
     /** Starts the core test of [probe], one of [batch]'s; [emit] and [done] are called on Go threads. */
     protected abstract fun start(
@@ -218,14 +223,17 @@ internal abstract class LatencySweep(protected val session: TestSession) {
     protected abstract fun invalid(profileId: Long, reason: String): ProbeResult
 
     open suspend fun run(profiles: List<ProxyEntity>) {
-        for (slice in profiles.chunked(TEST_BATCH_SIZE)) {
+        for (slice in profiles.chunked(batchSize)) {
             if (session.cancelled) break
             runBatch(slice)
         }
     }
 
     private suspend fun runBatch(batch: List<ProxyEntity>) = coroutineScope {
+        val validationStarted = System.nanoTime()
         val excluded = session.screenXrayFullConfigs(batch)
+        val validationMs = (System.nanoTime() - validationStarted) / 1_000_000
+        if (validationMs >= 1_000) Logs.i("Validated ${batch.size} test profiles in $validationMs ms")
         if (excluded.isNotEmpty()) {
             report(excluded.map {
                 if (it.invalid) invalid(it.profileId, it.reason) else ProbeResult(it.profileId, error = it.reason, measured = false)
@@ -264,6 +272,7 @@ internal abstract class LatencySweep(protected val session: TestSession) {
         // The probe boxes bind the bridge ports late; leased until they and the halves' builds are over.
         val ports = PortLease()
         try {
+            val buildStarted = System.nanoTime()
             val generated = try {
                 // A native profile with automatic hashes fetches them from VK while building; a stop must interrupt that.
                 runInterruptible(Dispatchers.IO) { CoreConfigs.buildTest(ids, ports) }
@@ -272,6 +281,8 @@ internal abstract class LatencySweep(protected val session: TestSession) {
             } catch (e: Exception) {
                 GeneratedConfig.failure(e.readableMessage)
             }
+            val buildMs = (System.nanoTime() - buildStarted) / 1_000_000
+            if (buildMs >= 1_000) Logs.i("Prepared ${ids.size} test profiles in $buildMs ms")
             if (!generated.ok) {
                 val error = generated.error ?: "config generation failed"
                 Logs.w("Failed to build test config for batch: $error")

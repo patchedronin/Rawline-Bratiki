@@ -18,7 +18,6 @@ import app.rawline.mobile.R
 import app.rawline.mobile.SagerNet
 import app.rawline.mobile.aidl.SpeedDisplayData
 import app.rawline.mobile.database.DataStore
-import app.rawline.mobile.database.ProfileOrder
 import app.rawline.mobile.database.ProxyEntity
 import app.rawline.mobile.database.SagerDatabase
 import app.rawline.core.mobile.Mobile
@@ -30,9 +29,11 @@ import app.rawline.mobile.ui.SwitchActivity
 import app.rawline.mobile.ui.test.TestFormat
 import app.rawline.mobile.widget.ExitIp
 import app.rawline.mobile.utils.Theme
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 /**
  * User can customize visibility of notification since Android 8.
@@ -54,20 +55,22 @@ class ServiceNotification(
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
 
         // notificationActions entries; the template shows at most three buttons, in this order.
+        const val MAX_ACTIONS = 3
         const val ACTION_STOP = "stop"
-        const val ACTION_PREVIOUS = "previous"
-        const val ACTION_NEXT = "next"
+        const val ACTION_PING = "ping"
         const val ACTION_SWITCH = "switch"
         const val ACTION_RESET = "reset"
         val DEFAULT_ACTIONS = listOf(ACTION_STOP)
-        private val ACTION_ORDER = listOf(ACTION_STOP, ACTION_PREVIOUS, ACTION_NEXT, ACTION_SWITCH, ACTION_RESET)
+        private val ACTION_ORDER = listOf(ACTION_STOP, ACTION_SWITCH, ACTION_PING, ACTION_RESET)
 
         fun notificationActions(): List<String> {
-            return DEFAULT_ACTIONS
+            val chosen = DataStore.configurationStore.getStringList(Key.NOTIFICATION_ACTIONS, DEFAULT_ACTIONS)
+            return ACTION_ORDER.filter { it in chosen }.take(MAX_ACTIONS)
         }
 
         fun genTitle(ent: ProxyEntity): String {
-            return ent.displayName()
+            val group = if (DataStore.showGroupInNotification) SagerDatabase.groupDao.getById(ent.groupId)?.displayName() else null
+            return if (group.isNullOrBlank()) ent.displayName() else "[$group] ${ent.displayName()}"
         }
     }
 
@@ -80,7 +83,32 @@ class ServiceNotification(
     private var location: String? = null
     private var speedText: String? = null
 
-    private fun bodyText(): String? = listOfNotNull(location, speedText).joinToString("\n").ifEmpty { null }
+    private var latency: String? = null
+    private var pingRunning = false
+
+    private fun bodyText(): String? {
+        val place = listOfNotNull(location, latency).joinToString(", ").ifEmpty { null }
+        return listOfNotNull(place, speedText).joinToString("\n").ifEmpty { null }
+    }
+
+    suspend fun ping() {
+        val running = service.data.proxy ?: return
+        if (pingRunning || !service.data.state.connected) return
+        pingRunning = true
+        try {
+            val elapsed = withContext(Dispatchers.IO) {
+                runCatching { service.data.binder.urlTest() }.getOrNull()
+            }
+            if (service.data.proxy !== running || !service.data.state.connected) return
+            val context = service as Context
+            latency = if (elapsed != null && elapsed >= 0) context.getString(R.string.notification_latency, elapsed)
+                else context.getString(R.string.notification_ping_unavailable)
+            useBuilder { applyBody(it) }
+            update()
+        } finally {
+            pingRunning = false
+        }
+    }
 
     private fun applyBody(builder: NotificationCompat.Builder) {
         val body = bodyText()
@@ -105,7 +133,8 @@ class ServiceNotification(
     suspend fun postNotificationSpeedUpdate(stats: SpeedDisplayData) {
         if (!DataStore.configurationStore.getBoolean("qmobileNotificationSpeed", false)) return
         useBuilder {
-            if (showDirectSpeed) {
+            if (!DataStore.configurationStore.getBoolean("qmobileNotificationSpeed", false)) return@useBuilder
+            if (DataStore.showDirectSpeed) {
                 val speedDetail = (service as Context).getString(
                     R.string.speed_detail, service.getString(
                         R.string.speed, Formatter.formatFileSize(service, stats.txRateProxy)
@@ -144,6 +173,7 @@ class ServiceNotification(
 
     suspend fun postNotificationTitle(newTitle: String) {
         useBuilder {
+            shownTitle = newTitle
             it.setContentTitle(newTitle)
         }
         update()
@@ -154,8 +184,10 @@ class ServiceNotification(
         updateActions()
         ExitIp.clear()
         location = null
+        latency = null
         speedText = null
         useBuilder {
+            shownTitle = newTitle
             it.setContentTitle(newTitle)
             it.setContentText(null)
             it.setSubText(null)
@@ -190,7 +222,23 @@ class ServiceNotification(
         }
     }
 
-    private val showDirectSpeed = DataStore.showDirectSpeed
+    suspend fun reloadSettings(oldTitle: String, newTitle: String) {
+        updateActions()
+        useBuilder {
+            if (shownTitle == oldTitle) {
+                shownTitle = newTitle
+                it.setContentTitle(newTitle)
+            }
+            if (speedText != null && !DataStore.configurationStore.getBoolean("qmobileNotificationSpeed", false)) {
+                speedText = null
+                applyBody(it)
+                it.setSubText(null)
+            }
+        }
+        update()
+    }
+
+    private var shownTitle = title
 
     private val builder = NotificationCompat.Builder(service as Context, channel)
         .setWhen(0)
@@ -203,10 +251,14 @@ class ServiceNotification(
         .setPriority(if (visible) NotificationCompat.PRIORITY_LOW else NotificationCompat.PRIORITY_MIN)
 
     private val buildLock = Mutex()
+    private val postingLock = Any()
+    private var closed = false
 
     private suspend fun useBuilder(f: (NotificationCompat.Builder) -> Unit) {
         buildLock.withLock {
-            f(builder)
+            synchronized(postingLock) {
+                if (!closed) f(builder)
+            }
         }
     }
 
@@ -231,27 +283,11 @@ class ServiceNotification(
     private suspend fun updateActions() {
         service as Context
         val actions = notificationActions()
-        val profileId = service.data.proxy?.profile?.id ?: DataStore.selectedProxy
-        val canCycle = (ACTION_NEXT in actions || ACTION_PREVIOUS in actions) && ProfileOrder.canCycle(profileId)
         useBuilder {
             it.clearActions()
             for (action in actions) when (action) {
                 ACTION_STOP -> it.addAction(
                     broadcastAction(R.drawable.ic_notification_stop, service.getText(R.string.stop), Action.CLOSE, 1)
-                )
-
-                ACTION_PREVIOUS -> if (canCycle) it.addAction(
-                    broadcastAction(
-                        R.drawable.ic_notification_previous, service.getText(R.string.notification_previous),
-                        Action.SWITCH_PREVIOUS, 2,
-                    )
-                )
-
-                ACTION_NEXT -> if (canCycle) it.addAction(
-                    broadcastAction(
-                        R.drawable.ic_notification_next, service.getText(R.string.notification_next),
-                        Action.SWITCH_NEXT, 3,
-                    )
                 )
 
                 ACTION_SWITCH -> it.addAction(
@@ -263,6 +299,10 @@ class ServiceNotification(
                             flags,
                         )
                     ).setShowsUserInterface(true).build()
+                )
+
+                ACTION_PING -> it.addAction(
+                    broadcastAction(R.drawable.ic_mobile_test, service.getText(R.string.notification_ping), Action.PING_CURRENT, 6)
                 )
 
                 ACTION_RESET -> it.addAction(
@@ -318,6 +358,11 @@ class ServiceNotification(
     }
 
     fun destroy() {
+        // A queued title, speed or foreground update must not bring back a stopped notification.
+        synchronized(postingLock) {
+            if (closed) return
+            closed = true
+        }
         listenPostSpeed = false
         runOnMainDispatcher {
             if (ExitIp.listener === exitListener) ExitIp.listener = null

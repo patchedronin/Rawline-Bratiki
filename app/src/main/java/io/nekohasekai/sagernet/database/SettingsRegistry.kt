@@ -283,6 +283,7 @@ object SettingsRegistry {
 
     @JvmField val TEST_URL = string("test_url", "https://www.google.com/generate_204") { it.isNotBlank() }
     @JvmField val URL_TEST_TIMEOUT_MS = int("url_test_timeout_ms", 5000) { it > 0 }
+    @JvmField val RELAY_TEST_TIMEOUT_MS = int("relay_test_timeout_ms", 10000) { it in 100..60000 }
     @JvmField val TEST_CONCURRENT = int("test_concurrent", 32) { it > 0 }
     @JvmField val DIRECT_TEST_URL = string("direct_test_url", "")
     /** The exit country of the running connection (widget/ExitIp.kt); off never asks a lookup service on its own. */
@@ -347,6 +348,10 @@ object SettingsRegistry {
     @JvmField val WARP_MASQUE_HTTP_MODE = int("warp_masque_http_mode", 0) { it in 0..2 }
     /** Registration API hosts tried in order; empty = api.cloudflareclient.com. */
     @JvmField val WARP_API_HOSTS = stringList("warp_api_hosts", emptyList())
+    @JvmField val WARP_API_TLS_FRAGMENT = bool("warp_api_tls_fragment", false)
+    @JvmField val WARP_API_TLS_RECORD_FRAGMENT = bool("warp_api_tls_record_fragment", false)
+    @JvmField val WARP_API_TLS_FRAGMENT_FALLBACK_DELAY =
+        string("warp_api_tls_fragment_fallback_delay", "", SettingValidators::isDurationOrEmpty)
 
     // ------------------------------------------------------------------------------------------------ core
 

@@ -87,11 +87,11 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var mobileConnectedAt by configurationStore.long("mobile_connected_at")
     var testDefaults262Migrated by configurationStore.boolean("test_defaults_262_migrated")
     var mobilePinnedGroups by configurationStore.string("mobile_pinned_groups") { "" }
-    var mobilePinnedProfiles by configurationStore.string("mobile_pinned_profiles") { "" }
+    var mobilePinnedProfiles by configurationStore.string(Key.MOBILE_PINNED_PROFILES) { "" }
 
     var serviceMode by configurationStore.string(Key.SERVICE_MODE) { Key.MODE_VPN }
 
-    var showGroupInNotification by configurationStore.boolean(Key.SHOW_GROUP_IN_NOTIFICATION)
+    var showGroupInNotification by configurationStore.boolean(Key.SHOW_GROUP_IN_NOTIFICATION) { true }
     var showDirectSpeed by configurationStore.boolean(Key.SHOW_DIRECT_SPEED) { true }
     var alwaysShowAddress by configurationStore.boolean(Key.ALWAYS_SHOW_ADDRESS)
     var compactProfileRows by configurationStore.boolean(Key.COMPACT_PROFILE_ROWS)
@@ -201,10 +201,11 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     val allowLanAccess: Boolean
         get() = !SettingsRegistry.isLoopbackAddress(inboundAddress)
 
-    fun initGlobal() {
-        if(inboundUser.isEmpty()) inboundUser="rawline_"+java.util.UUID.randomUUID().toString().take(8)
-        if(inboundPass.isEmpty()) inboundPass=java.util.UUID.randomUUID().toString().replace("-", "")
-        if(!configurationStore.contains(SettingsRegistry.INBOUND_AUTH.key)) inboundAuth=true
+    /** Initialize the advertised proxy account before either the settings screen or the core reads it. */
+    fun initGlobal() = SagerDatabase.instance.runInTransaction {
+        if (inboundUser.isEmpty()) inboundUser = "rawline_" + java.util.UUID.randomUUID().toString().take(8)
+        if (inboundPass.isEmpty()) inboundPass = java.util.UUID.randomUUID().toString().replace("-", "")
+        if (!configurationStore.contains(SettingsRegistry.INBOUND_AUTH.key)) inboundAuth = true
         if (!configurationStore.contains(SettingsRegistry.INBOUND_SOCKS_PORT.key)) {
             inboundSocksPort = inboundSocksPort
         }
@@ -310,6 +311,7 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     // testing
     var testUrl by SettingsRegistry.TEST_URL
     var urlTestTimeoutMs by SettingsRegistry.URL_TEST_TIMEOUT_MS
+    var relayTestTimeoutMs by SettingsRegistry.RELAY_TEST_TIMEOUT_MS
     var testConcurrent by SettingsRegistry.TEST_CONCURRENT
     var directTestUrl by SettingsRegistry.DIRECT_TEST_URL
     var exitCountryLookup by SettingsRegistry.EXIT_COUNTRY_LOOKUP
@@ -357,6 +359,9 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     var warpMasqueSni by SettingsRegistry.WARP_MASQUE_SNI
     var warpMasqueHttpMode by SettingsRegistry.WARP_MASQUE_HTTP_MODE
     var warpApiHosts by SettingsRegistry.WARP_API_HOSTS
+    var warpApiTlsFragment by SettingsRegistry.WARP_API_TLS_FRAGMENT
+    var warpApiTlsRecordFragment by SettingsRegistry.WARP_API_TLS_RECORD_FRAGMENT
+    var warpApiTlsFragmentFallbackDelay by SettingsRegistry.WARP_API_TLS_FRAGMENT_FALLBACK_DELAY
 
     // core
     var logLevel by SettingsRegistry.LOG_LEVEL

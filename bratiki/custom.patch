@@ -50,7 +50,7 @@ index 0000000000000000000000000000000000000000..5bdf44fdb86b64a7f5fce6f96986409a
 +    }
 +}
 diff --git a/app/src/androidTest/java/app/rawline/mobile/MobileImportUiRegressionTest.kt b/app/src/androidTest/java/app/rawline/mobile/MobileImportUiRegressionTest.kt
-index b97dc7a8e1bebe6b04463d8105ddabf784e3952e..6794387e936172b71199a6ff739dd2690bf7389e 100644
+index 6fb39976fa38c1ca624e3db1dfcc444cf51dbd51..8197dbf2c9c6c9f6e49cd8b7eaf170cc3c85b26f 100644
 --- a/app/src/androidTest/java/app/rawline/mobile/MobileImportUiRegressionTest.kt
 +++ b/app/src/androidTest/java/app/rawline/mobile/MobileImportUiRegressionTest.kt
 @@ -148,6 +148,60 @@ class MobileImportUiRegressionTest {
@@ -188,10 +188,10 @@ index 0000000000000000000000000000000000000000..e6238bbfa1d89b4ce512727951caffc9
 +    }
 +}
 diff --git a/app/src/main/java/io/nekohasekai/sagernet/database/SagerDatabase.kt b/app/src/main/java/io/nekohasekai/sagernet/database/SagerDatabase.kt
-index ca3830a6e0e095b8e34cca56646fafdd720f750d..af5fb998b273a8ad393f24301ac6bc7e5993866d 100644
+index 0df5c87f2fa1663920ea451a1dc38e5c9ef50deb..88005f5b2bb60e182df545c908cfd01308c6788e 100644
 --- a/app/src/main/java/io/nekohasekai/sagernet/database/SagerDatabase.kt
 +++ b/app/src/main/java/io/nekohasekai/sagernet/database/SagerDatabase.kt
-@@ -184,6 +184,7 @@ abstract class SagerDatabase : RoomDatabase() {
+@@ -190,6 +190,7 @@ abstract class SagerDatabase : RoomDatabase() {
          private val callback = object : RoomDatabase.Callback() {
              override fun onCreate(db: SupportSQLiteDatabase) {
                  insertDefaultGroup(db)
@@ -1008,10 +1008,10 @@ index b47f3d4ee4c5f86113aac4c515551a6fe43cc43a..7173d537ced60af3d156fb551f2662cf
          if(MobileStyle.new) {
              // Soft light for the glass to lie on: true black or white stays the base.
 diff --git a/app/src/main/java/io/nekohasekai/sagernet/ui/MobileHomeFragment.kt b/app/src/main/java/io/nekohasekai/sagernet/ui/MobileHomeFragment.kt
-index 2a98375382d5c1598be22cd4b3fd52ae2df68f59..03da8536b5e23c485eaede0d5b649d95c946fe9b 100644
+index cf53dceab9c800923456f2d321bd86d4ebd8a742..645146ae4212cdfafffc5689963a4a1124f7cbf9 100644
 --- a/app/src/main/java/io/nekohasekai/sagernet/ui/MobileHomeFragment.kt
 +++ b/app/src/main/java/io/nekohasekai/sagernet/ui/MobileHomeFragment.kt
-@@ -75,6 +75,11 @@ class MobileHomeFragment : ToolbarFragment() {
+@@ -77,6 +77,11 @@ class MobileHomeFragment : ToolbarFragment() {
      private var content: LinearLayout? = null
      private var power: TextView? = null
      private var currentCheck: TextView? = null
@@ -1023,7 +1023,7 @@ index 2a98375382d5c1598be22cd4b3fd52ae2df68f59..03da8536b5e23c485eaede0d5b649d95
      private var updatesTile: ImageButton? = null
      private var homeTitle: TextView? = null
      private var modeSwitches: Map<String,androidx.appcompat.widget.SwitchCompat> = emptyMap()
-@@ -377,6 +382,23 @@ class MobileHomeFragment : ToolbarFragment() {
+@@ -380,6 +385,23 @@ class MobileHomeFragment : ToolbarFragment() {
      private var observer: InvalidationTracker.Observer? = null
      private var openSwipe: MobileSwipeTile? = null
      private fun dp(n: Int) = (n * resources.displayMetrics.density).toInt()
@@ -1047,7 +1047,7 @@ index 2a98375382d5c1598be22cd4b3fd52ae2df68f59..03da8536b5e23c485eaede0d5b649d95
      private fun tile(selected: Boolean = false): android.graphics.drawable.Drawable {
          return if(selected) MobilePalette.selectedShape(requireContext(),blue) else MobilePalette.rowShape(requireContext())
      }
-@@ -625,7 +647,8 @@ class MobileHomeFragment : ToolbarFragment() {
+@@ -629,7 +651,8 @@ class MobileHomeFragment : ToolbarFragment() {
      fun updateSpeed(down: Long, up: Long) {
          if(!isAdded) return
          lastDown=down;lastUp=up
@@ -1057,7 +1057,7 @@ index 2a98375382d5c1598be22cd4b3fd52ae2df68f59..03da8536b5e23c485eaede0d5b649d95
          sheetDown?.text="↓ "+rateText(down)
          sheetUp?.text="↑ "+rateText(up)
      }
-@@ -746,6 +769,7 @@ class MobileHomeFragment : ToolbarFragment() {
+@@ -749,6 +772,7 @@ class MobileHomeFragment : ToolbarFragment() {
          if(nativeReceiverRegistered) { requireContext().unregisterReceiver(nativeStatusReceiver);nativeReceiverRegistered=false }
          groupReorder?.cancel();groupReorder=null;profileReorders.values.forEach { it.cancel() };profileReorders.clear();reordering=false
          groupChip = null; groupTabs = null; sheetDown = null; sheetUp = null
@@ -1065,7 +1065,7 @@ index 2a98375382d5c1598be22cd4b3fd52ae2df68f59..03da8536b5e23c485eaede0d5b649d95
          geoBanner = null; updatesTile = null; geoStatus = null; geoProgress = null; geoCheck = null
          GroupRepo.removeListener(groupListener)
          observer?.let { SagerDatabase.instance.invalidationTracker.removeObserver(it) }
-@@ -920,6 +944,10 @@ class MobileHomeFragment : ToolbarFragment() {
+@@ -927,6 +951,10 @@ class MobileHomeFragment : ToolbarFragment() {
                      }
                      addView(groupChip,LinearLayout.LayoutParams(0,dp(48),1f).apply { marginEnd=dp(8) })
                      addView(addTile,LinearLayout.LayoutParams(dp(48),dp(48)))
@@ -1076,19 +1076,20 @@ index 2a98375382d5c1598be22cd4b3fd52ae2df68f59..03da8536b5e23c485eaede0d5b649d95
                  }
                  val chipNear=chipNearList()
                  if(!chipBottom && !chipNear) chipRow?.let { side.addView(it,LinearLayout.LayoutParams(-1,-2).apply { topMargin=dp(14) }) }
-@@ -983,14 +1011,17 @@ class MobileHomeFragment : ToolbarFragment() {
+@@ -991,7 +1019,10 @@ class MobileHomeFragment : ToolbarFragment() {
                  } else {
                  power = action("") { if(!powerCovered()) { host().toggleService() } }.apply {
                      contentDescription = getString(R.string.qmobile_connect)
--                    background = MobileOrbArtwork(requireContext(),getString(R.string.qmobile_orb_idle))
+-                    background = MobileOrbArtwork(requireContext(), getString(R.string.qmobile_orb_idle), MobileHomeLayout.compactControl)
 +                    background = if (minimalHome) {
-+                        if (PowerButtonStyle.courtyard) CourtyardOrbArtwork(requireContext(),getString(R.string.qmobile_orb_idle))
-+                        else IndustrialOrbArtwork(requireContext(),getString(R.string.qmobile_orb_idle))
-+                    } else MobileOrbArtwork(requireContext(),getString(R.string.qmobile_orb_idle))
++                        if (PowerButtonStyle.courtyard) CourtyardOrbArtwork(requireContext(), getString(R.string.qmobile_orb_idle))
++                        else IndustrialOrbArtwork(requireContext(), getString(R.string.qmobile_orb_idle))
++                    } else MobileOrbArtwork(requireContext(), getString(R.string.qmobile_orb_idle), MobileHomeLayout.compactControl)
                      // A remote or keyboard has no ripple to show where it stands.
                      setOnFocusChangeListener { button,focused -> (button.background as? MobilePowerArtwork)?.focused=focused }
                      var pressAnimator: android.animation.ValueAnimator? = null
-                     setOnTouchListener { _, event ->
+@@ -1009,7 +1040,7 @@ class MobileHomeFragment : ToolbarFragment() {
+                         }
                          // The new button spans its row for the line under it: only a touch on the disc presses it.
                          if(event.actionMasked==android.view.MotionEvent.ACTION_DOWN) {
 -                            val disc=dp(MobileHomeLayout.orbSize(true))
@@ -1096,7 +1097,7 @@ index 2a98375382d5c1598be22cd4b3fd52ae2df68f59..03da8536b5e23c485eaede0d5b649d95
                              val reach=MobileOrbArtwork.radius(disc)*1.35f
                              val dx=event.x-width/2f; val dy=event.y-MobileOrbArtwork.centerY(disc)
                              if(dx*dx+dy*dy>reach*reach) return@setOnTouchListener true
-@@ -1016,17 +1047,22 @@ class MobileHomeFragment : ToolbarFragment() {
+@@ -1035,17 +1066,22 @@ class MobileHomeFragment : ToolbarFragment() {
                  run {
                      // A smaller button right under the subscription: the servers and the subscription's actions keep the screen.
                      // The view spans the row and is 16 dp taller than the disc: the subscription and server line has the width.
@@ -1123,7 +1124,7 @@ index 2a98375382d5c1598be22cd4b3fd52ae2df68f59..03da8536b5e23c485eaede0d5b649d95
                      // The subscription and the server on two lines when one is too narrow for them: the button grows by that line.
                      artwork?.linesChanged={ lines -> centre.post {
                          if (button == null || button !== power || !centre.isAttachedToWindow) return@post
-@@ -1063,6 +1099,7 @@ class MobileHomeFragment : ToolbarFragment() {
+@@ -1082,6 +1118,7 @@ class MobileHomeFragment : ToolbarFragment() {
                      else side.addView(statusRow,LinearLayout.LayoutParams(-1,dp(34)))
                      }
                  }
@@ -1131,7 +1132,7 @@ index 2a98375382d5c1598be22cd4b3fd52ae2df68f59..03da8536b5e23c485eaede0d5b649d95
                  updateState()
                  val imports = LinearLayout(requireContext())
                  fun importButton(label: String, icon: Int, callback: () -> Unit) = LinearLayout(requireContext()).apply {
-@@ -1119,7 +1156,8 @@ class MobileHomeFragment : ToolbarFragment() {
+@@ -1138,7 +1175,8 @@ class MobileHomeFragment : ToolbarFragment() {
                  run {
                      val area=FrameLayout(requireContext()).also { serverDropArea=it }
                      area.addView(serverPanel,FrameLayout.LayoutParams(-1,-2))
@@ -1141,8 +1142,55 @@ index 2a98375382d5c1598be22cd4b3fd52ae2df68f59..03da8536b5e23c485eaede0d5b649d95
                      val tabs=LinearLayout(requireContext()).apply { gravity=Gravity.CENTER_VERTICAL;setPadding(0,dp(6),0,0) }
                      fun indicator(left: Boolean)=ImageView(requireContext()).apply {
                          setImageResource(R.drawable.ic_mobile_chevron)
-@@ -1243,6 +1281,23 @@ class MobileHomeFragment : ToolbarFragment() {
-             }
+@@ -1325,6 +1363,7 @@ class MobileHomeFragment : ToolbarFragment() {
+                 }
+                 val heading = LinearLayout(requireContext()).apply { gravity=Gravity.CENTER_VERTICAL; setPaddingRelative(dp(12),0,0,0); isFocusable=true }
+                 heading.addView(arrow,LinearLayout.LayoutParams(dp(20),dp(20)))
++                if (!minimalHome) {
+                 val names=LinearLayout(requireContext()).apply { orientation=LinearLayout.VERTICAL; setPaddingRelative(dp(10),dp(8),dp(4),dp(8)) }
+                 names.addView(text(group.displayName(), 17f).apply {
+                     setPadding(0, 0, 0, 0)
+@@ -1335,6 +1374,7 @@ class MobileHomeFragment : ToolbarFragment() {
+                 })
+                 if(group.isSubscription && group.subLastUpdate>0) names.addView(text(java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT,java.text.DateFormat.SHORT).format(java.util.Date(group.subLastUpdate*1000)),10f,muted).apply { setPadding(0,dp(3),0,0) })
+                 heading.addView(names,LinearLayout.LayoutParams(0,-2,1f))
++                }
+                 run {
+                     val chipHidden = MobileHomeLayout.chipHidden
+                     MobileSubscriptionSwipe.bind(
+@@ -1348,6 +1388,7 @@ class MobileHomeFragment : ToolbarFragment() {
+                         if (index >= 0) siblings.getOrNull(index + direction)?.let { selectGroup(it.id) }
+                     }
+                 }
++                if (!minimalHome) {
+                 title.addView(heading,LinearLayout.LayoutParams(0,-2,1f))
+                 if (MobileHomeLayout.chipHidden) title.addView(subscriptionAction(R.drawable.ic_mobile_add,getString(R.string.qmobile_add)) { addMenu(title) },LinearLayout.LayoutParams(dp(40),dp(48)))
+                 if (group.isSubscription) title.addView(subscriptionAction(R.drawable.ic_mobile_refresh,getString(R.string.qmobile_refresh)) { SubscriptionClient.refreshGroup(group.id,false) }.apply { isEnabled=!SubscriptionClient.states.value.containsKey(group.id); alpha=1f;nextRefreshButtons[group.id]=this },LinearLayout.LayoutParams(dp(40),dp(48)))
+@@ -1356,9 +1397,10 @@ class MobileHomeFragment : ToolbarFragment() {
+                 more=subscriptionAction(R.drawable.ic_mobile_more,getString(R.string.qmobile_more)) { groupMenu(group,more) }
+                 title.addView(more,LinearLayout.LayoutParams(dp(40),dp(48)))
+                 head.addView(title)
++                }
+                 // Which routing this subscription's servers run with, one line above its card and notes.
+                 // As wide as its text, so a press lights the line itself and not the whole width of the card.
+-                if (signature.route.isNotEmpty()) head.addView(text(signature.route,11f,muted).apply {
++                if (!minimalHome && signature.route.isNotEmpty()) head.addView(text(signature.route,11f,muted).apply {
+                     // Wraps rather than cutting the Xray part of the label off.
+                     maxLines=3
+                     setPaddingRelative(0,dp(4),dp(10),dp(4));compoundDrawablePadding=dp(6);gravity=Gravity.CENTER_VERTICAL
+@@ -1366,8 +1408,8 @@ class MobileHomeFragment : ToolbarFragment() {
+                     setCompoundDrawablesRelative(icon,null,null,null)
+                     contentDescription=signature.route
+                     isFocusable=true;setOnClickListener { routePicker() };MobileFeedback.apply(this,radius=12f)
+-                },LinearLayout.LayoutParams(-2,-2).apply { marginStart=heading.paddingStart + names.paddingStart;bottomMargin=dp(4) })
+-                if (group.isSubscription && group.subOptions.showInfoCard) {
++                },LinearLayout.LayoutParams(-2,-2).apply { marginStart=heading.paddingStart + dp(10);bottomMargin=dp(4) })
++                if (!minimalHome && group.isSubscription && group.subOptions.showInfoCard) {
+                     val quota=group.subInfo
+                     val traffic=LinearLayout(requireContext()).apply { gravity=Gravity.CENTER_VERTICAL; setPadding(dp(12),0,dp(12),dp(8)) }
+                     traffic.addView(iconAction(R.drawable.ic_mobile_info,getString(R.string.qmobile_subscription_info)) {
+@@ -1533,6 +1575,23 @@ class MobileHomeFragment : ToolbarFragment() {
+             // Publish the selection only after its description and profile list are ready to draw.
              pickerGroups=groups.map { it.first }
              groupChip?.text=pickerGroups.firstOrNull { it.id==focusedGroup }?.displayName().orEmpty()
 +            if (minimalHome) minimalChipActions?.let { actions ->
@@ -1162,89 +1210,10 @@ index 2a98375382d5c1598be22cd4b3fd52ae2df68f59..03da8536b5e23c485eaede0d5b649d95
 +                    actions.addView(more, LinearLayout.LayoutParams(dp(44), dp(48)))
 +                }
 +            }
-             val serverColumn=serverRows ?: return@launch
-             if(risenGroup!=focusedGroup) {
-                 // Only a change of subscription rises; the first render is simply there.
-@@ -1320,22 +1375,24 @@ class MobileHomeFragment : ToolbarFragment() {
-                 }
-                 val heading = LinearLayout(requireContext()).apply { gravity=Gravity.CENTER_VERTICAL; setPadding(dp(12),0,0,0); isFocusable=true }
-                 heading.addView(arrow,LinearLayout.LayoutParams(dp(20),dp(20)))
--                val names=LinearLayout(requireContext()).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(10),dp(8),dp(4),dp(8)) }
--                names.addView(text(group.displayName(), 17f).apply {
--                    setPadding(0, 0, 0, 0)
--                    ellipsize = android.text.TextUtils.TruncateAt.END
--                    if (text.none(Char::isWhitespace)) {
--                        maxLines = 1
--                        androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
--                            this, 15, 17, 1, android.util.TypedValue.COMPLEX_UNIT_SP,
--                        )
--                    } else {
--                        maxLines = 3
--                        breakStrategy = android.text.Layout.BREAK_STRATEGY_BALANCED
--                    }
--                })
--                if(group.isSubscription && group.subLastUpdate>0) names.addView(text(java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT,java.text.DateFormat.SHORT).format(java.util.Date(group.subLastUpdate*1000)),10f,muted).apply { setPadding(0,dp(3),0,0) })
--                heading.addView(names,LinearLayout.LayoutParams(0,-2,1f))
-+                if (!minimalHome) {
-+                    val names=LinearLayout(requireContext()).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(10),dp(8),dp(4),dp(8)) }
-+                    names.addView(text(group.displayName(), 17f).apply {
-+                        setPadding(0, 0, 0, 0)
-+                        ellipsize = android.text.TextUtils.TruncateAt.END
-+                        if (text.none(Char::isWhitespace)) {
-+                            maxLines = 1
-+                            androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
-+                                this, 15, 17, 1, android.util.TypedValue.COMPLEX_UNIT_SP,
-+                            )
-+                        } else {
-+                            maxLines = 3
-+                            breakStrategy = android.text.Layout.BREAK_STRATEGY_BALANCED
-+                        }
-+                    })
-+                    if(group.isSubscription && group.subLastUpdate>0) names.addView(text(java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT,java.text.DateFormat.SHORT).format(java.util.Date(group.subLastUpdate*1000)),10f,muted).apply { setPadding(0,dp(3),0,0) })
-+                    heading.addView(names,LinearLayout.LayoutParams(0,-2,1f))
-+                }
-                 run {
-                     val chipHidden = MobileHomeLayout.chipHidden
-                     MobileSubscriptionSwipe.bind(
-@@ -1349,17 +1406,19 @@ class MobileHomeFragment : ToolbarFragment() {
-                         if (index >= 0) siblings.getOrNull(index + direction)?.let { selectGroup(it.id) }
-                     }
-                 }
--                title.addView(heading,LinearLayout.LayoutParams(0,-2,1f))
--                if (MobileHomeLayout.chipHidden) title.addView(subscriptionAction(R.drawable.ic_mobile_add,getString(R.string.qmobile_add)) { addMenu(title) },LinearLayout.LayoutParams(dp(40),dp(48)))
--                if (group.isSubscription) title.addView(subscriptionAction(R.drawable.ic_mobile_refresh,getString(R.string.qmobile_refresh)) { SubscriptionClient.refreshGroup(group.id,false) }.apply { isEnabled=!SubscriptionClient.states.value.containsKey(group.id); alpha=1f;nextRefreshButtons[group.id]=this },LinearLayout.LayoutParams(dp(40),dp(48)))
--                title.addView(subscriptionAction(R.drawable.ic_mobile_test,getString(R.string.qmobile_tests)) { testMenu(profiles.map { it.id }.toLongArray(),group.displayName(),group.id,true) },LinearLayout.LayoutParams(dp(40),dp(48)))
--                lateinit var more: ImageButton
--                more=subscriptionAction(R.drawable.ic_mobile_more,getString(R.string.qmobile_more)) { groupMenu(group,more) }
--                title.addView(more,LinearLayout.LayoutParams(dp(40),dp(48)))
--                head.addView(title)
-+                if (!minimalHome) {
-+                    val refresh = if (group.isSubscription) subscriptionAction(R.drawable.ic_mobile_refresh,getString(R.string.qmobile_refresh)) { SubscriptionClient.refreshGroup(group.id,false) }.apply { isEnabled=!SubscriptionClient.states.value.containsKey(group.id); alpha=1f;nextRefreshButtons[group.id]=this } else null
-+                    lateinit var more: ImageButton
-+                    more=subscriptionAction(R.drawable.ic_mobile_more,getString(R.string.qmobile_more)) { groupMenu(group,more) }
-+                    title.addView(heading,LinearLayout.LayoutParams(0,-2,1f))
-+                    refresh?.let { title.addView(it, LinearLayout.LayoutParams(dp(40), dp(48))) }
-+                    title.addView(subscriptionAction(R.drawable.ic_mobile_test,getString(R.string.qmobile_tests)) { testMenu(profiles.map { it.id }.toLongArray(),group.displayName(),group.id,true) },LinearLayout.LayoutParams(dp(40),dp(48)))
-+                    title.addView(more,LinearLayout.LayoutParams(dp(40),dp(48)))
-+                    head.addView(title)
-+                }
-                 // Which routing this subscription's servers run with, one line above its card and notes.
-                 // As wide as its text, so a press lights the line itself and not the whole width of the card.
--                if (signature.route.isNotEmpty()) head.addView(text(signature.route,11f,muted).apply {
-+                if (!minimalHome && signature.route.isNotEmpty()) head.addView(text(signature.route,11f,muted).apply {
-                     // Wraps rather than cutting the Xray part of the label off.
-                     maxLines=3
-                     setPadding(dp(8),dp(4),dp(10),dp(4));compoundDrawablePadding=dp(6);gravity=Gravity.CENTER_VERTICAL
-@@ -1368,7 +1427,7 @@ class MobileHomeFragment : ToolbarFragment() {
-                     contentDescription=signature.route
-                     isFocusable=true;setOnClickListener { routePicker() };MobileFeedback.apply(this,radius=12f)
-                 },LinearLayout.LayoutParams(-2,-2).apply { marginStart=dp(6);bottomMargin=dp(4) })
--                if (group.isSubscription && group.subOptions.showInfoCard) {
-+                if (!minimalHome && group.isSubscription && group.subOptions.showInfoCard) {
-                     val quota=group.subInfo
-                     val traffic=LinearLayout(requireContext()).apply { gravity=Gravity.CENTER_VERTICAL; setPadding(dp(12),0,dp(12),dp(8)) }
-                     traffic.addView(iconAction(R.drawable.ic_mobile_info,getString(R.string.qmobile_subscription_info)) {
-@@ -1526,6 +1585,7 @@ class MobileHomeFragment : ToolbarFragment() {
+             groupDrag.prune()
+             nextProfileReorders[focusedGroup]?.let { renderGroupStrip(pickerGroups,focusedGroup,it,groupDrag) }
+             renderedGroupId=focusedGroup
+@@ -1562,6 +1621,7 @@ class MobileHomeFragment : ToolbarFragment() {
              updateSubscriptionButtons()
              updateLatencies()
              updateState()
@@ -1252,7 +1221,7 @@ index 2a98375382d5c1598be22cd4b3fd52ae2df68f59..03da8536b5e23c485eaede0d5b649d95
              // Commit only a completed render: a cancelled page build must be retried.
              renderedStructure=structure
              if (focusConnectOnRender && resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_TYPE_MASK == android.content.res.Configuration.UI_MODE_TYPE_TELEVISION) {
-@@ -1570,7 +1630,7 @@ class MobileHomeFragment : ToolbarFragment() {
+@@ -1610,7 +1670,7 @@ class MobileHomeFragment : ToolbarFragment() {
          }
          power?.isEnabled = state != app.rawline.mobile.bg.BaseService.State.Stopping
          // The row under the button holds nothing while disconnected: it gives its room to the list; the dock's speeds keep theirs.
@@ -1261,17 +1230,17 @@ index 2a98375382d5c1598be22cd4b3fd52ae2df68f59..03da8536b5e23c485eaede0d5b649d95
          if(!state.connected) { lastDown=0L;lastUp=0L }
          val pendingMode = host().modeSwitch.pendingMode
          modeSwitches.forEach { (mode,switch) ->
-@@ -1599,7 +1659,8 @@ class MobileHomeFragment : ToolbarFragment() {
+@@ -1637,7 +1697,8 @@ class MobileHomeFragment : ToolbarFragment() {
+         val description=getString(R.string.qmobile_connect) + ", " + caption.ifEmpty { getString(R.string.qmobile_disconnected) }
          power?.setTextColor(muted)
-         (power?.background as? MobilePowerArtwork)?.connected=state.connected
          (power?.background as? MobilePowerArtwork)?.connecting=state==app.rawline.mobile.bg.BaseService.State.Connecting
 -        currentCheck?.visibility=if(state.connected) View.VISIBLE else View.INVISIBLE
 +        currentCheck?.visibility=if(!minimalHome && state.connected) View.VISIBLE else View.GONE
 +        if(minimalHome) { minimalStatusRow?.visibility=View.GONE; subscriptionTop?.visibility=View.GONE }
          power?.apply {
-             // The cell in a removed switch's place keeps its own alignment.
-             if(tag!=SWITCH_CELL) { textSize=13f;gravity=Gravity.CENTER;setPadding(0,if(background is MobilePowerArtwork) dp(75*MobileHomeLayout.orbSize(false)/188) else dp(8),0,0) }
-@@ -1626,9 +1687,11 @@ class MobileHomeFragment : ToolbarFragment() {
+             val artwork = background as? MobilePowerArtwork
+             val accessibleLabel = if (artwork == null && state.connected) getString(R.string.home_connections) else description
+@@ -1676,9 +1737,11 @@ class MobileHomeFragment : ToolbarFragment() {
                  workersText=snapshot?.takeIf { it.total>0 && !testing }?.let { "${it.active}/${it.total}" }.orEmpty()
                  if(this is MobileOrbArtwork) {
                      // The selected subscription and server, connected or not, on their own line under the button.
@@ -1287,20 +1256,20 @@ index 2a98375382d5c1598be22cd4b3fd52ae2df68f59..03da8536b5e23c485eaede0d5b649d95
          }
      }
 diff --git a/app/src/main/java/io/nekohasekai/sagernet/ui/MobileOrbArtwork.kt b/app/src/main/java/io/nekohasekai/sagernet/ui/MobileOrbArtwork.kt
-index e860f56dd1873496e8dac7cf432dd5fa8968a49a..1ed309a8fbb4b6b2cb67bb741cfb5791f63fb682 100644
+index d6d075c8273140571ad2be19ba0eea78dafa7656..ad576a41eada174d58311674624251f250393b13 100644
 --- a/app/src/main/java/io/nekohasekai/sagernet/ui/MobileOrbArtwork.kt
 +++ b/app/src/main/java/io/nekohasekai/sagernet/ui/MobileOrbArtwork.kt
 @@ -14,7 +14,7 @@ import kotlin.math.*
   * The new style's connect button: a disc whose edge is a slow wave, stronger once connected, with rings travelling out of it.
   * While connecting a bright stroke runs round the edge. Everything eases between the states; nothing jumps.
   */
--class MobileOrbArtwork(context: Context, private val idleText: String) : MobilePowerArtwork(0) {
-+open class MobileOrbArtwork(context: Context, private val idleText: String) : MobilePowerArtwork(0) {
+-class MobileOrbArtwork(context: Context, private val idleText: String, private val compact: Boolean = false) : MobilePowerArtwork(0) {
++open class MobileOrbArtwork(context: Context, private val idleText: String, private val compact: Boolean = false) : MobilePowerArtwork(0) {
      private val density = context.resources.displayMetrics.density
      private val font = runCatching { ResourcesCompat.getFont(context, R.font.geologica) }.getOrNull() ?: Typeface.DEFAULT
      private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
 diff --git a/app/src/main/java/io/nekohasekai/sagernet/ui/MobilePalette.kt b/app/src/main/java/io/nekohasekai/sagernet/ui/MobilePalette.kt
-index 5abf33e622832016b837c6e131fdfba2574b6e29..3c09bbcfbf32606420e3f8184c703017710ee1e1 100644
+index d0e65e11f37fd02839f420a53ad72e8c29caba20..ea4804e589b69f24550202703f5e3a6c80d47b15 100644
 --- a/app/src/main/java/io/nekohasekai/sagernet/ui/MobilePalette.kt
 +++ b/app/src/main/java/io/nekohasekai/sagernet/ui/MobilePalette.kt
 @@ -15,11 +15,48 @@ object MobileStyle {
@@ -1418,16 +1387,16 @@ index 5abf33e622832016b837c6e131fdfba2574b6e29..3c09bbcfbf32606420e3f8184c703017
          MobileStyle.pastel && light -> Color.argb(248, 255, 250, 252)
          MobileStyle.pastel -> Color.argb(248, 24, 20, 36)
          MobileStyle.grey -> Color.argb(248, 35, 37, 41)
-@@ -84,7 +121,7 @@ object MobilePalette {
-     }
-     val outline get() = androidx.core.graphics.ColorUtils.setAlphaComponent(muted,55)
+@@ -115,7 +152,7 @@ object MobilePalette {
+         }
+ 
      @Suppress("UNUSED_PARAMETER")
 -    fun accent(context: Context) = if (MobileStyle.pastel) lilac else text
 +    fun accent(context: Context) = custom?.accent ?: if (MobileStyle.pastel) lilac else text
  
      /** A row or button: every list row and action in the app. */
      fun rowShape(context: Context): android.graphics.drawable.Drawable = shape(context, rowDp)
-@@ -111,7 +148,7 @@ object MobilePalette {
+@@ -142,7 +179,7 @@ object MobilePalette {
      fun selectedShape(context: Context, color: Int = accent(context)): android.graphics.drawable.Drawable {
          val density = context.resources.displayMetrics.density
          // The row's own plate a step towards lilac, with a lilac edge: set apart from the rows around it, not a blue wash.
@@ -1436,7 +1405,7 @@ index 5abf33e622832016b837c6e131fdfba2574b6e29..3c09bbcfbf32606420e3f8184c703017
              setColor(androidx.core.graphics.ColorUtils.blendARGB(if (light) Color.WHITE else Color.rgb(42, 36, 62), lilac, if (light) .12f else .22f))
              setStroke((1.5f * density).toInt().coerceAtLeast(1), androidx.core.graphics.ColorUtils.setAlphaComponent(lilac, if (light) 200 else 230))
              cornerRadius = rowDp * density
-@@ -129,7 +166,7 @@ object MobilePalette {
+@@ -160,7 +197,7 @@ object MobilePalette {
      }
      private fun shape(context: Context, radius: Int): android.graphics.drawable.Drawable {
          val density = context.resources.displayMetrics.density
@@ -1467,19 +1436,19 @@ index 0000000000000000000000000000000000000000..901457a274d83ac680e8cf720ed5b589
 +    val snow get() = DataStore.configurationStore.getInt(SNOW, 75).coerceIn(0, 150) / 100f
 +}
 diff --git a/app/src/main/java/io/nekohasekai/sagernet/ui/settings/GeneralSettingsScreens.kt b/app/src/main/java/io/nekohasekai/sagernet/ui/settings/GeneralSettingsScreens.kt
-index ea4084bf880007f6ecb6045d1319d4f76a82878f..f330401711385c2a75c51ce15d9e789af7a88dff 100644
+index a85336ac572c666a2db9ddd71502de1b1a762d0c..3d628c957012d107b9bac9dcb44e4b9c7988689f 100644
 --- a/app/src/main/java/io/nekohasekai/sagernet/ui/settings/GeneralSettingsScreens.kt
 +++ b/app/src/main/java/io/nekohasekai/sagernet/ui/settings/GeneralSettingsScreens.kt
-@@ -6,6 +6,8 @@ import android.net.Uri
- import android.os.Build
- import android.provider.Settings
+@@ -8,6 +8,8 @@ import android.provider.Settings
  import android.view.View
+ import android.widget.LinearLayout
+ import android.widget.ScrollView
 +import android.widget.Toast
 +import androidx.activity.result.contract.ActivityResultContracts
+ import androidx.appcompat.widget.AppCompatCheckBox
  import androidx.core.app.ActivityCompat
  import androidx.core.app.NotificationManagerCompat
- import androidx.preference.MultiSelectListPreference
-@@ -116,6 +118,23 @@ class GeneralSettingsFragment : SettingsScreenFragment(R.xml.settings_general) {
+@@ -120,6 +122,23 @@ class GeneralSettingsFragment : SettingsScreenFragment(R.xml.settings_general) {
  /** Theme, language, profile list and notification options (all Android-only). */
  class AppearanceSettingsFragment : SettingsScreenFragment(R.xml.settings_appearance) {
  
@@ -1503,7 +1472,7 @@ index ea4084bf880007f6ecb6045d1319d4f76a82878f..f330401711385c2a75c51ce15d9e789a
      override fun onViewCreated(view: View, savedInstanceState: android.os.Bundle?) {
          super.onViewCreated(view, savedInstanceState)
          findPreference<SimpleMenuPreference>("qmobileSurfaceTheme")?.let(::showSurfaceChoice)
-@@ -128,6 +147,32 @@ class AppearanceSettingsFragment : SettingsScreenFragment(R.xml.settings_appeara
+@@ -132,6 +151,32 @@ class AppearanceSettingsFragment : SettingsScreenFragment(R.xml.settings_appeara
      }
  
      override fun bind() {
@@ -1580,10 +1549,10 @@ index 0000000000000000000000000000000000000000..894673c6da99ba5c6f778a80ab893ea3
 +    <string-array name="local_power_skins"><item>Люк</item><item>Двор с ТЭЦ</item></string-array>
 +</resources>
 diff --git a/app/src/main/res/values-ru/strings.xml b/app/src/main/res/values-ru/strings.xml
-index e40c48bc4dd987aaa9ddaada5db265c722d48b04..c5f1b4f0e026d29b5195ea6d33be04314409d2d2 100644
+index e459383d8195ef0df9a1b7fb572e68fa5a1d2bf0..08b7916df8f3a1751e926eca8e6c837821359e9f 100644
 --- a/app/src/main/res/values-ru/strings.xml
 +++ b/app/src/main/res/values-ru/strings.xml
-@@ -2703,4 +2703,9 @@
+@@ -2714,6 +2714,11 @@
      <string name="tun_stack_mixed_summary">Использует System для TCP и gVisor для UDP.</string>
      <string name="xray_geo_auto_update">Обновлять геоданные автоматически</string>
      <string name="xray_geo_auto_update_sum">Проверять раз в сутки и загружать geoip.dat и geosite.dat старше суток. При ошибке загрузки сохраняются прежние файлы.</string>
@@ -1592,7 +1561,9 @@ index e40c48bc4dd987aaa9ddaada5db265c722d48b04..c5f1b4f0e026d29b5195ea6d33be0431
 +    <string name="qmobile_theme_reset">Вернуть встроенную тему</string>
 +    <string name="qmobile_theme_invalid">Не удалось прочитать тему: нужен корректный JSON</string>
 +    <string name="qmobile_theme_loaded">Тема «%1$s» применена</string>
- </resources>
+     <string name="juicity_pinned_certchain_sha256">SHA256 цепочки сертификатов</string>
+     <string name="juicity_pinned_certchain_sha256_hint">Хеш цепочки сертификатов, который выводит juicity-server; заменяет проверку по CA, даже при «Разрешить небезопасное подключение»</string>
+     <string name="validation_juicity_certchain">Укажите 32-байтовый хеш цепочки сертификатов в base64 (44 символа, в конце =), как его выводит juicity-server.</string>
 diff --git a/app/src/main/res/values/local_power_button.xml b/app/src/main/res/values/local_power_button.xml
 new file mode 100644
 index 0000000000000000000000000000000000000000..ff597e34f2db454b01b3ede9b5c8d38c6b6a01ab
@@ -1609,10 +1580,10 @@ index 0000000000000000000000000000000000000000..ff597e34f2db454b01b3ede9b5c8d38c
 +    <string-array name="local_power_skin_values"><item>hatch</item><item>courtyard</item></string-array>
 +</resources>
 diff --git a/app/src/main/res/values/strings.xml b/app/src/main/res/values/strings.xml
-index 5f9a1b1b12ccb7923e4a49d610ba56674e9aab21..14f6ca1a79bc368f68b4d607ce42b3c988397605 100644
+index da4fb5ebb05e8c8123f04f246c26556dde3bda6a..6c689e11c0e988092bc46615387db960dd5612ae 100644
 --- a/app/src/main/res/values/strings.xml
 +++ b/app/src/main/res/values/strings.xml
-@@ -2830,4 +2830,9 @@
+@@ -2841,6 +2841,11 @@
      <string name="tun_stack_mixed_summary">Uses System for TCP and gVisor for UDP.</string>
      <string name="xray_geo_auto_update">Update geodata automatically</string>
      <string name="xray_geo_auto_update_sum">Check daily and download geoip.dat and geosite.dat when they are more than a day old. If a download fails, keep the previous files.</string>
@@ -1621,15 +1592,17 @@ index 5f9a1b1b12ccb7923e4a49d610ba56674e9aab21..14f6ca1a79bc368f68b4d607ce42b3c9
 +    <string name="qmobile_theme_reset">Restore the built-in theme</string>
 +    <string name="qmobile_theme_invalid">Could not read the theme: a valid JSON file is required</string>
 +    <string name="qmobile_theme_loaded">Theme “%1$s” applied</string>
- </resources>
+     <string name="juicity_pinned_certchain_sha256">Certificate chain SHA256</string>
+     <string name="juicity_pinned_certchain_sha256_hint">Certificate chain hash printed by juicity-server; replaces CA verification, even with Allow insecure</string>
+     <string name="validation_juicity_certchain">Use the 32-byte certificate chain hash in base64 (44 characters ending in =), as juicity-server prints it.</string>
 diff --git a/app/src/main/res/xml/settings_appearance.xml b/app/src/main/res/xml/settings_appearance.xml
-index 9c39fd1c39666be7d7c09c9a24d19ee2aa9cac50..fd3192a124b1f6aa9a359343aabe43c31750e6f8 100644
+index cb7338c3dfcd2bced750a3fd658a9bb2e3295f9a..e62a5e4a56f780954c4a4375a92a600c54143c1f 100644
 --- a/app/src/main/res/xml/settings_appearance.xml
 +++ b/app/src/main/res/xml/settings_appearance.xml
 @@ -1,7 +1,13 @@
  <?xml version="1.0" encoding="utf-8"?>
--<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
-+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:android="http://schemas.android.com/apk/res/android">
+-<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto" app:title="@string/settings_appearance">
++<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:android="http://schemas.android.com/apk/res/android" app:title="@string/settings_appearance">
   <PreferenceCategory app:title="@string/settings_appearance">
    <moe.matsuri.nb4a.ui.SimpleMenuPreference app:key="qmobileSurfaceTheme" app:icon="@drawable/ic_mobile_theme" app:title="@string/theme" app:persistent="false" app:entries="@array/qmobile_surface_themes_new" app:entryValues="@array/qmobile_surface_values_new" app:useSimpleSummaryProvider="true" />
 +  <Preference app:key="qmobileThemeFile" app:icon="@drawable/ic_mobile_theme" app:title="@string/qmobile_theme_file" app:summary="@string/qmobile_theme_file_summary" />

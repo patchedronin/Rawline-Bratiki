@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:android="http://schemas.android.com/apk/res/android">
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:android="http://schemas.android.com/apk/res/android" app:title="@string/settings_appearance">
  <PreferenceCategory app:title="@string/settings_appearance">
   <moe.matsuri.nb4a.ui.SimpleMenuPreference app:key="qmobileSurfaceTheme" app:icon="@drawable/ic_mobile_theme" app:title="@string/theme" app:persistent="false" app:entries="@array/qmobile_surface_themes_new" app:entryValues="@array/qmobile_surface_values_new" app:useSimpleSummaryProvider="true" />
   <Preference app:key="qmobileThemeFile" app:icon="@drawable/ic_mobile_theme" app:title="@string/qmobile_theme_file" app:summary="@string/qmobile_theme_file_summary" />
@@ -13,5 +13,8 @@
  </PreferenceCategory>
  <PreferenceCategory app:title="@string/cag_notification">
   <SwitchPreference app:defaultValue="false" app:key="qmobileNotificationSpeed" app:icon="@drawable/ic_baseline_speed_24" app:title="@string/qmobile_notification_speed" />
+  <SwitchPreference app:defaultValue="true" app:key="showDirectSpeed" app:icon="@drawable/ic_baseline_upload_24" app:dependency="qmobileNotificationSpeed" app:title="@string/show_direct_speed" app:summary="@string/show_direct_speed_sum" />
+  <SwitchPreference app:defaultValue="true" app:key="showGroupInNotification" app:icon="@drawable/ic_baseline_folder_open_24" app:title="@string/show_group_in_notification" />
+  <Preference app:key="notificationActions" app:icon="@drawable/ic_baseline_tune_24" app:title="@string/notification_actions" app:persistent="false" app:widgetLayout="@layout/qmobile_preference_arrow" />
  </PreferenceCategory>
 </PreferenceScreen>

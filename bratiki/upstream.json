@@ -1,25 +1,25 @@
 {
   "schema": 1,
   "repository": "ttrroyy/RawlineMobile",
-  "tag": "rawline-1.1.6",
-  "commit": "03bdb6c27f41d44d7f75dde2fdd8eb1a5c6ef97f",
-  "versionName": "1.1.6",
-  "versionIndex": 112,
-  "coreRef": "4d99a914c61cf7315d3de11357bcde01b24b53a4",
+  "tag": "rawline-1.1.8",
+  "commit": "a625b71f5c94ea28ffdf46617b20dc7cea987ee6",
+  "versionName": "1.1.8",
+  "versionIndex": 114,
+  "coreRef": "407a68a5d0053a70011c7baca604dc8f8686ae04",
   "minSdk": 24,
   "signerSha256": "be9ab67830ce9f33b9ee808a94df999e43bce6acca58949cb8cdb6be1452b005",
   "apk": {
-    "name": "RawlineMobile-1.1.6-arm64-v8a.apk",
-    "size": 160766168,
-    "sha256": "4b1664904d3287e73e6e5b245587380c95d1cc442ff1329fdd4f1d78002bb50d",
-    "url": "https://github.com/ttrroyy/RawlineMobile/releases/download/rawline-1.1.6/RawlineMobile-1.1.6-arm64-v8a.apk"
+    "name": "RawlineMobile-1.1.8-arm64-v8a.apk",
+    "size": 161569416,
+    "sha256": "8d3ad6c1e72246d82558330d031660dea0b8dacc4f956927940b74409c3986f7",
+    "url": "https://github.com/ttrroyy/RawlineMobile/releases/download/rawline-1.1.8/RawlineMobile-1.1.8-arm64-v8a.apk"
   },
   "apks": {
     "armeabi-v7a": {
-      "name": "RawlineMobile-1.1.6-armeabi-v7a.apk",
-      "size": 161878042,
-      "sha256": "050fd6497708554329da3f65de460bb564de00a3263496c5000089952791c800",
-      "url": "https://github.com/ttrroyy/RawlineMobile/releases/download/rawline-1.1.6/RawlineMobile-1.1.6-armeabi-v7a.apk"
+      "name": "RawlineMobile-1.1.8-armeabi-v7a.apk",
+      "size": 162694170,
+      "sha256": "070c98fb2131fea47a29186f979dd291d97af8c7fb2abc17d7f652a023187cb4",
+      "url": "https://github.com/ttrroyy/RawlineMobile/releases/download/rawline-1.1.8/RawlineMobile-1.1.8-armeabi-v7a.apk"
     }
   }
 }
