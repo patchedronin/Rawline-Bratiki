@@ -13,6 +13,7 @@ import kotlinx.coroutines.*
 
 object ProviderGeoAssets {
     private const val MAX_GEO_BYTES = 256L * 1024 * 1024
+    private val geoFileWriteLock = Any()
     data class Status(val file: String = "", val bytes: Long = 0, val total: Long = 0, val error: String = "", val complete: Boolean = false)
     val states = kotlinx.coroutines.flow.MutableStateFlow<Map<Long, Status>>(emptyMap())
     private val expiryScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -69,8 +70,7 @@ object ProviderGeoAssets {
      * The desktop's ResolveXrayGeo: an Xray profile's `geosite:` / `geoip:` rules point at this provider's own files
      * (`ext:` / `ext-ip:` in the asset dir), so the standard geosite.dat and geoip.dat stay for every other profile.
      */
-    @Synchronized
-    /** [forTest]: a geo file that cannot be had drops the rules that need it; a ping goes through the proxy anyway. */
+    /** Probes only use cached Geo data and can proceed while a subscription refresh downloads new files. */
     fun xrayConfig(document: JsonObject, config: String, forTest: Boolean = false): String {
         val source = if (document.isNotEmpty()) document else JsonObject().apply {
             this["Geoipurl"] = XrayGeoAssets.urlOf("geoip.dat")
@@ -79,19 +79,27 @@ object ProviderGeoAssets {
         var result = config
         for (kind in listOf("geosite", "geoip")) {
             if (!config.contains("$kind:")) continue
-            val file = try { download(0, source, kind, false) } catch (error: Exception) {
+            val file = try {
+                if (forTest) file(source, kind).also {
+                    check(it.isFile && it.length() in 1..MAX_GEO_BYTES) { "No cached Geo database for $kind" }
+                    synchronized(geoFileWriteLock) { Mobile.normalizeGeoFileForXray(it.absolutePath) }
+                } else synchronized(this) {
+                    download(0, source, kind, false).also {
+                        synchronized(geoFileWriteLock) { Mobile.normalizeGeoFileForXray(it.absolutePath) }
+                    }
+                }
+            } catch (error: Exception) {
                 if (!forTest) throw error
                 Logs.w("Provider $kind.dat is not available, the test goes without its rules: ${error.readableMessage}")
                 result = withoutGeoRules(result, kind)
                 continue
             }
             // Xray finds a category only by its upper-case name in the entry's first field.
-            Mobile.normalizeGeoFileForXray(file.absolutePath)
             val path = file.relativeTo(app.filesDir).invariantSeparatorsPath
             val prefix = if (kind == "geoip") "ext-ip:" else "ext:"
             result = result.replace(Regex("\"(!?)$kind:")) { "\"${it.groupValues[1]}$prefix$path:" }
         }
-        status(0, Status(complete = true))
+        if (!forTest) status(0, Status(complete = true))
         return result
     }
 
@@ -106,7 +114,14 @@ object ProviderGeoAssets {
             owner[key] = kept
         }
         if (root.isObject("routing")) drop(root.obj("routing"), "rules")
-        if (root.isObject("dns")) drop(root.obj("dns"), "servers")
+        if (root.isObject("dns")) {
+            val dns = root.obj("dns")
+            drop(dns, "servers")
+            if (dns.isObject("hosts")) {
+                val hosts = dns.obj("hosts")
+                hosts.keys().filter { it.removePrefix("!").startsWith("$kind:") }.forEach { hosts.remove(it) }
+            }
+        }
         return root.toCompact()
     }
 
@@ -149,7 +164,9 @@ object ProviderGeoAssets {
                 } }
             }
             Mobile.validateGeoFile(temp.absolutePath)
-            check(temp.renameTo(source)) { "Cannot save geo file" }
+            synchronized(geoFileWriteLock) {
+                check(temp.renameTo(source)) { "Cannot save geo file" }
+            }
             return source
         } catch (error: Exception) {
             // An older copy beats a failed start: the network that refuses the download may be the reason to reconnect.
@@ -159,9 +176,10 @@ object ProviderGeoAssets {
         } finally { temp.delete() }
     }
     @Synchronized
-    fun resolve(profile: RouteProfile, document: JsonObject, catalog: RuleSetCatalog): RuleSetCatalog {
+    fun resolve(profile: RouteProfile, document: JsonObject, catalog: RuleSetCatalog, localOnly: Boolean = false): RuleSetCatalog {
         val entries = catalog.names().map { it to catalog.urlOf(it)!! }.toMutableList()
-        val dir = File(app.filesDir, "provider-geodata").apply { mkdirs() }
+        val dir = File(app.filesDir, "provider-geodata")
+        if (!localOnly) dir.mkdirs()
         for (rule in profile.rules) {
             for (i in rule.rule_set.indices) {
                 val selector = rule.rule_set[i]
@@ -171,21 +189,25 @@ object ProviderGeoAssets {
                     "https://github.com/Loyalsoldier/v2ray-rules-dat/releases/latest/download/$kind.dat"
                 }
                 require(url.startsWith("https://") || url.startsWith("http://")) { "Invalid geo file URL" }
-                val sourceId = digest(url)
-                val source = download(0,document,kind,false)
+                val source = if (localOnly) file(document, kind) else download(0,document,kind,false)
                 val key = digest("$url/$selector/${source.lastModified()}")
                 val converted = File(dir, "$key.srs")
+                val tag = "provider-$key"
+                rule.rule_set[i] = tag
+                if (localOnly && !converted.isFile) {
+                    // The stripped core reports rules using an unavailable remote rule-set as skipped.
+                    entries.add(tag to url)
+                    continue
+                }
                 if (!converted.isFile) {
                     val temp = File(dir, "$key.${android.os.Process.myPid()}.${System.nanoTime()}.tmp")
                     Mobile.convertGeoRuleSet(source.absolutePath, temp.absolutePath, kind, selector.substringAfter(':'))
                     check(temp.renameTo(converted)) { "Cannot save routing rules" }
                 }
-                val tag = "provider-$key"
-                rule.rule_set[i] = tag
                 entries.add(tag to "file://${converted.absolutePath}")
             }
         }
-        status(0,Status(complete = true))
+        if (!localOnly) status(0,Status(complete = true))
         return RuleSetCatalog(entries)
     }
     private fun digest(text: String) = MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).joinToString("") { "%02x".format(it) }

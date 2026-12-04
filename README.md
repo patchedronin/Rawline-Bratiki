@@ -11,7 +11,7 @@ Personal Android UI customization of [ttrroyy/RawlineMobile](https://github.com/
 - Existing VPN protocols, routing and profile management remain upstream functionality.
 - In-app update checks use this repository's Releases rather than the upstream APK channel.
 
-Current upstream baseline: **rawline-1.1.4**, commit `12295381f4a749c1555c56e0e4dbf9b44f4330be`. Build metadata and source migration tooling live under `bratiki/`.
+Current upstream baseline: **rawline-1.1.8**, commit `a625b71f5c94ea28ffdf46617b20dc7cea987ee6`. Build metadata and source migration tooling live under `bratiki/`.
 
 ## Updates
 

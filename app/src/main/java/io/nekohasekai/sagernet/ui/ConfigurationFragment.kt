@@ -72,7 +72,7 @@ import kotlin.math.roundToInt
 
 /**
  * The profiles screen: one tab per group in `display_order` (the desktop main window's group tabs), the current tab is
- * `current_group`. Also the profile picker of [ProfileSelectActivity] / [SwitchActivity] ([forSelection]).
+ * `current_group`. Also the profile picker of [ProfileSelectActivity] ([forSelection]).
  * The pieces live in `ui/profiles`: pages and rows, the group menu, the multi-selection, the row menu, imports.
  */
 class ConfigurationFragment : ToolbarFragment(R.layout.layout_group_list),
@@ -304,6 +304,7 @@ class ConfigurationFragment : ToolbarFragment(R.layout.layout_group_list),
         if (!select) {
             testPanel = TestPanelController(this, panelContainer, side = sidePanel).apply {
                 onSelectProfile = { id -> selectProfile(id, toggleOnTv = false) }
+                onSorted = ::revealSortedProfile
                 onHeightChanged = { height ->
                     if (height != panelHeight) {
                         panelHeight = height
@@ -411,6 +412,15 @@ class ConfigurationFragment : ToolbarFragment(R.layout.layout_group_list),
             if (pager.currentItem != index) pager.setCurrentItem(index, false)
             val list = listFor(groupId)
             if (list != null && list.adapter.loaded) list.revealProfile(id) else pendingReveal = groupId to id
+        }
+    }
+
+    private fun revealSortedProfile(groupId: Long, profileId: Long) {
+        val owner = viewLifecycleOwnerLiveData.value ?: return
+        val list = currentList()?.takeIf { it.groupId == groupId } ?: return
+        owner.lifecycleScope.launch {
+            list.adapter.reload()?.join()
+            if (currentList() === list && query.isEmpty() && !selection.active) list.revealProfile(profileId)
         }
     }
 
@@ -695,6 +705,7 @@ class ConfigurationFragment : ToolbarFragment(R.layout.layout_group_list),
                 searchView?.clearFocus()
                 setNavigationIcon(R.drawable.ic_navigation_close, R.string.navigation_cancel_selection)
                 toolbar.title = resources.getQuantityString(R.plurals.profiles_selected, selection.count, selection.count)
+                toolbar.menu.findItem(R.id.action_selection_pin)?.setTitle(selection.pinActionTitle())
             } else {
                 setNavigationIcon(R.drawable.ic_navigation_menu, R.string.navigation_open_drawer)
                 toolbar.setTitle(R.string.app_name)
@@ -708,6 +719,7 @@ class ConfigurationFragment : ToolbarFragment(R.layout.layout_group_list),
 
     fun onSelectionChanged(ids: Collection<Long>?) {
         toolbar?.title = resources.getQuantityString(R.plurals.profiles_selected, selection.count, selection.count)
+        toolbar?.menu?.findItem(R.id.action_selection_pin)?.setTitle(selection.pinActionTitle())
         listFor(selection.groupId)?.adapter?.notifyState(ids)
     }
 

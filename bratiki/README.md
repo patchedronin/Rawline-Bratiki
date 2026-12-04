@@ -23,7 +23,7 @@ built as `abi=universal`.
 A merged upstream migration triggers the `both` build automatically on push to
 `main`; signing and publication remain manual and owner-approved.
 
-## ARM32 TV support (revision 5)
+## ARM32 TV support (introduced in 1.1.4 revision 5)
 
 Per-ABI builds remain available with reviewed `abi` values `arm64-v8a` (phone)
 and `armeabi-v7a` (32-bit TV); `both` is the default. ARM32 donor is
@@ -50,13 +50,13 @@ The new-install preset includes `com.google.android.youtube.tv` only on Android 
 
 ## Trust boundaries
 
-- `bratiki-build.yml`: runs only `main`, no signing secrets, contents read-only. Revision `2` produces 1.1.4 versionCode `110002`, above the existing local mod `110001`.
+- `bratiki-build.yml`: no signing secrets, contents read-only. Release validation accepts only successful `main` build artifacts; version codes derive from the pinned upstream version index and the selected revision.
 - `bratiki-release.yml`: manual dispatch with successful unsigned build `run_id` and expected `revision`. The validation job checks run provenance and artifact hashes without project checkout. Publishing requires approval in environment `release`, restricted to `main`.
 - The publishing job does not execute source code or Gradle from the unsigned build. It signs with `apksigner`, independently inspects package/version/ABI/certificate and publishes a draft only after checking the uploaded APK digest.
 - Environment Secrets: `SIGNING_KEYSTORE_B64`, `SIGNING_STORE_PASSWORD`, `SIGNING_KEY_PASSWORD`, `SIGNING_KEY_ALIAS`. Never put these in repository variables, source files, artifacts or update manifests.
 - Current signer SHA-256: `b3729dc9e7538e42f95e96b8f61c400ad9f4e39d309b23c7e4594043fd0e134c`.
 
-## Initial release
+## Initial release (historical 1.1.4 example)
 
 1. Push reviewed source to `main`; the unsigned mobile+TV build runs automatically (revision 2).
 2. Open Actions → **Bratiki unsigned mobile+TV build** and wait for success. Copy its run ID from the URL. Build artifacts expire after 14 days.
